@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Suport\Facades\Auth;
+use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 
 
@@ -14,7 +14,7 @@ class AuthController extends Controller
         // validar credenciales
         $credentials = $request->validate([
             'email' => 'required|email',
-            'passaword' => 'required|string'
+            'password' => 'required|string'
         ]);
 
         // Intentar autenticacion
