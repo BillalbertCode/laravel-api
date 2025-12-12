@@ -7,52 +7,65 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
-## About Laravel
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## API Prueba Técnica — Uso
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+A continuación se describen los pasos básicos para configurar y usar la API REST provista en este repositorio.
 
-## Learning Laravel
+**Resumen:**
+- Autenticación: `POST /api/login` (devuelve token)
+- Cierre sesión: `POST /api/logout` (token requerido)
+- Recurso protegido: `registros` (implemented: `GET index`, `POST store`)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Requisitos
+- PHP 8.2+
+- Composer
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Configuración rápida
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+# Configura DB en .env y luego:
+php artisan migrate
+php artisan serve
+```
 
-## Laravel Sponsors
+### Endpoints principales
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+#### POST /api/login
+- Body JSON: `{ "email": "test@example.com", "password": "password" }`
+- Headers: `Accept: application/json`, `Content-Type: application/json`
+- Ejemplo curl:
+```bash
+curl -X POST http://localhost:8000/api/login \
+  -H "Accept: application/json" -H "Content-Type: application/json" \
+  -d '{"email": "test@example.com", "password": "password"}'
+```
+- Respuesta: `{ "token": "<token>", "user": { ... } }`
 
-### Premium Partners
+#### POST /api/logout
+- Header: `Authorization: Bearer <token>`
+- Respuesta: `{ "message": "Cierre de sesión exitoso" }`
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+#### GET /api/registros
+- Proporciona los registros del usuario autenticado.
+- Headers: `Accept: application/json`, `Authorization: Bearer <token>`
 
-## Contributing
+#### POST /api/registros
+- Body JSON: `{ "nombre": "Nombre", "descripcion": "Opcional" }`
+- Validaciones: `nombre` required|string|max:255, `descripcion` nullable|string
+- Respuesta: 201 Created con el JSON del registro creado.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+> Nota: `Route::apiResource('registros', RegistroController::class)` genera rutas `show`, `update` y `destroy`, pero en `app/Http/Controllers/Api/RegistroController.php` solamente están implementados `index` y `store`.
 
-## Code of Conduct
+### Errores comunes
+- HTML en vez de JSON: Asegúrate de enviar `Accept: application/json`.
+- 401: Token falta o inválido. Envía `Authorization: Bearer <token>`.
+- 422: Validación; revisa nombres de campos y contenido.
+- 500: Revisa `storage/logs/laravel.log`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
 ## License
 
