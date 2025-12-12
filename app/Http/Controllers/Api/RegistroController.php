@@ -12,7 +12,8 @@ class RegistroController extends Controller
      */
     public function index()
     {
-        //
+        // auth()->id() obtiene el ID del usuario autenticado mediante el token[citation:8]
+        return Registro::where('user_id', auth()->id())->get();
     }
 
     /**
